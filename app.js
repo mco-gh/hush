@@ -1,4 +1,5 @@
 import { SOUNDS, BY_ID, KINDS, PURPOSES } from './catalog.js';
+import { languagePicker, locale, startLanguage, t } from './i18n.js';
 import * as player from './player.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +11,9 @@ const make = (tag, props = {}, ...children) => {
   el.append(...children);
   return el;
 };
+
+// ---- Language ----
+startLanguage('hush:lang');
 
 // ---- State ----
 const known = (sounds) => Object.fromEntries(Object.entries(sounds ?? {}).filter(([id, v]) => BY_ID.has(id) && Number.isFinite(v)));
@@ -48,18 +52,18 @@ const names = (sounds) => Object.keys(sounds).map((id) => BY_ID.get(id).name).jo
 const current = () => allMixes().find((m) => same(m.sounds, mix));
 
 function renderPurposes() {
-  const chips = [...PURPOSES.map((p) => [p.id, p.label]), ...(mine.length ? [['mine', '⭐ My mixes']] : [])];
+  const chips = [...PURPOSES.map((p) => [p.id, p.label]), ...(mine.length ? [['mine', `⭐ ${t('purpose.mine')}`]] : [])];
   if (!chips.some(([id]) => id === purpose)) purpose = 'sleep';
   $('purposes').replaceChildren(...chips.map(([id, label]) => make('button', { type: 'button', textContent: spaced(label), 'data-id': id, 'aria-pressed': id === purpose })));
   document.body.dataset.purpose = purpose;
   const p = PURPOSES.find((x) => x.id === purpose);
-  $('note').textContent = p ? p.note : 'The mixes you’ve saved.';
+  $('note').textContent = p ? p.note : t('note.mine');
   const list = p ? p.mixes : mine;
   $('mixes').replaceChildren(...list.map((m, i) => {
     const li = make('li', { className: 'mix' }, make('button', { type: 'button', className: 'mix-btn', 'data-index': i },
       make('span', { className: 'mix-icon', textContent: m.icon ?? BY_ID.get(Object.keys(m.sounds)[0])?.icon ?? '⭐', 'aria-hidden': 'true' }),
       make('span', { className: 'mix-text' }, make('strong', { textContent: m.name }), make('span', { textContent: names(known(m.sounds)) }))));
-    if (!p) li.append(make('button', { type: 'button', className: 'mix-delete', textContent: '×', title: 'Delete', 'aria-label': `Delete ${m.name}`, 'data-index': i }));
+    if (!p) li.append(make('button', { type: 'button', className: 'mix-delete', textContent: '×', title: t('delete'), 'aria-label': t('delete.mix', { name: m.name }), 'data-index': i }));
     return li;
   }));
   markMix();
@@ -86,7 +90,7 @@ $('mixes').addEventListener('click', (e) => {
     const refresh = () => { save('mine', mine); renderPurposes(); renderNow(); };
     refresh();
     $('purposes').querySelector('[aria-pressed="true"]').focus();
-    return toast(`Deleted “${gone.name}”.`, () => { mine.splice(index, 0, gone); purpose = 'mine'; refresh(); });
+    return toast(t('deleted', { name: gone.name }), () => { mine.splice(index, 0, gone); purpose = 'mine'; refresh(); });
   }
   const list = PURPOSES.find((x) => x.id === purpose)?.mixes ?? mine;
   if (playing && same(known(list[index].sounds), mix)) return stop();
@@ -108,13 +112,21 @@ function mixChanged() {
 
 // ---- Sounds ----
 for (const s of SOUNDS) {
-  const slider = make('input', { type: 'range', min: 1, max: 100, step: 1, 'aria-label': `${s.name} volume` });
+  const slider = make('input', { type: 'range', min: 1, max: 100, step: 1 });
   $('sounds').append(make('li', { className: 'sound', 'data-id': s.id, 'data-kind': s.kind },
     make('button', { type: 'button', className: 'sound-btn' },
       make('span', { className: 'sound-icon', textContent: s.icon, 'aria-hidden': 'true' }),
-      make('strong', { textContent: s.name }),
-      make('span', { className: 'blurb', textContent: s.blurb })),
+      make('strong'),
+      make('span', { className: 'blurb' })),
     slider));
+}
+function nameTiles() {
+  for (const li of $('sounds').children) {
+    const { name, blurb } = BY_ID.get(li.dataset.id);
+    li.querySelector('strong').textContent = name;
+    li.querySelector('.blurb').textContent = blurb;
+    li.querySelector('input').setAttribute('aria-label', t('sound.volume', { name }));
+  }
 }
 function renderTile(li) {
   const { id } = li.dataset, on = id in mix, slider = li.querySelector('input');
@@ -128,7 +140,7 @@ $('sounds').addEventListener('click', (e) => {
   const li = e.target.closest('button')?.parentElement;
   if (!li) return;
   const { id } = li.dataset;
-  if (!(id in mix) && Object.keys(mix).length >= MOST) return toast(`That’s the most you can mix: ${MOST} sounds. Turn one off first.`);
+  if (!(id in mix) && Object.keys(mix).length >= MOST) return toast(t('own.most', { n: MOST }));
   if (id in mix) delete mix[id]; else mix[id] = levels[id] ?? 50;
   renderTile(li);
   mixChanged();
@@ -143,7 +155,8 @@ $('sounds').addEventListener('input', (e) => {
 });
 
 function renderKinds() {
-  if (!$('kinds').children.length) $('kinds').append(...[['all', 'All'], ...KINDS].map(([id, label]) => make('button', { type: 'button', textContent: spaced(label), 'data-id': id })));
+  if (!$('kinds').children.length) $('kinds').append(...[['all'], ...KINDS].map(([id]) => make('button', { type: 'button', 'data-id': id })));
+  [['all'], ...KINDS].forEach(([id, icon], i) => { $('kinds').children[i].textContent = spaced(`${icon ? `${icon} ` : ''}${t(`kind.${id}`)}`); });
   if (kind !== 'all' && !KINDS.some(([id]) => id === kind)) kind = 'all';
   for (const b of $('kinds').children) b.setAttribute('aria-pressed', b.dataset.id === kind);
   for (const li of $('sounds').children) li.hidden = kind !== 'all' && li.dataset.kind !== kind;
@@ -158,13 +171,13 @@ $('kinds').addEventListener('click', (e) => {
 
 // ---- Play and pause ----
 function renderNow() {
-  const empty = !Object.keys(mix).length, name = empty ? 'Nothing chosen' : current()?.name ?? 'Your mix';
+  const empty = !Object.keys(mix).length, name = empty ? t('now.empty') : current()?.name ?? t('now.yours');
   $('now-name').textContent = name;
-  $('now-sounds').textContent = empty ? 'Pick a mix or a sound' : names(mix);
+  $('now-sounds').textContent = empty ? t('now.pick') : names(mix);
   $('go').disabled = $('save').disabled = $('clear').disabled = empty;
-  $('go').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('go').setAttribute('aria-label', t(playing ? 'pause' : 'play'));
   document.body.classList.toggle('playing', playing);
-  document.title = playing ? `${name} · Hush` : 'Hush — a white noise machine';
+  document.title = playing ? `${name} · Hush` : t('title');
   if (!empty) player.describe(name, names(mix));
 }
 
@@ -179,7 +192,7 @@ async function start() {
   } catch (error) {
     console.error(error);
     stop();
-    toast('This browser couldn’t start the sound. Try updating it.');
+    toast(t('play.failed'));
   }
 }
 function stop() {
@@ -207,12 +220,12 @@ $('clear').addEventListener('click', () => {
   const was = mix, wasPlaying = playing;
   stop();
   setMix({});
-  toast('Cleared.', () => { setMix(was); if (wasPlaying) start(); });
+  toast(t('cleared'), () => { setMix(was); if (wasPlaying) start(); });
 });
 
 // ---- Timer ----
-const PRESETS = [[null, 'Off'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1½ hours'], [120, '2 hours'], [480, '8 hours']];
-const clockTime = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const PRESETS = [null, 15, 30, 45, 60, 90, 120, 480]; // minutes
+const clockTime = (time) => new Date(time).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' });
 function nextTime(hhmm) {
   const [h, m] = hhmm.split(':').map(Number), d = new Date();
   d.setHours(h, m, 0, 0);
@@ -243,22 +256,23 @@ function setTimer(next) {
   left = null;
   save('timer', timer);
   if (playing) { startTimer(); syncFade(); } else { endAt = 0; renderTimer(); }
-  toast(!timer ? 'Timer off.' : timer.until ? `Stopping at ${clockTime(nextTime(timer.until))}.` : playing ? `Stopping at ${clockTime(endAt)}.` : 'Timer set. It starts when you press play.');
+  toast(!timer ? t('timer.isOff') : timer.until || playing ? t('timer.stopping', { time: clockTime(timer.until ? nextTime(timer.until) : endAt) }) : t('timer.ready'));
 }
 function renderTimer() {
-  const text = !timer ? 'Timer' : timer.until ? (playing ? spell(endAt - Date.now()) : `Until ${clockTime(nextTime(timer.until))}`) : spell(playing ? endAt - Date.now() : left ?? timer.minutes * 60000);
+  const text = !timer ? t('timer') : timer.until ? (playing ? spell(endAt - Date.now()) : t('timer.untilTime', { time: clockTime(nextTime(timer.until)) })) : spell(playing ? endAt - Date.now() : left ?? timer.minutes * 60000);
   $('timer-text').textContent = text;
   $('timer-btn').classList.toggle('on', !!timer);
-  $('timer-btn').setAttribute('aria-label', timer ? `Timer: ${text}${playing ? ' left' : ''}` : 'Timer');
+  $('timer-btn').setAttribute('aria-label', timer ? t(playing ? 'timer.left' : 'timer.label', { text }) : t('timer'));
 }
 function renderTimerDialog() {
+  for (const b of $('presets').children) b.textContent = t(`timer.${b.dataset.minutes || 'off'}`);
   for (const b of $('presets').children) b.setAttribute('aria-pressed', timer ? b.dataset.minutes === String(timer.minutes) : b.dataset.minutes === '');
-  $('custom').value = timer?.minutes && !PRESETS.some(([m]) => m === timer.minutes) ? timer.minutes : '';
+  $('custom').value = timer?.minutes && !PRESETS.includes(timer.minutes) ? timer.minutes : '';
   if (timer?.until) $('until').value = timer.until;
-  $('timer-help').textContent = timer && playing ? `Stopping at ${clockTime(endAt)}.` : timer?.until ? `Set to stop at ${clockTime(nextTime(timer.until))}.` : 'Play for this long, then fade out and stop.';
+  $('timer-help').textContent = timer && playing ? t('timer.stopping', { time: clockTime(endAt) }) : timer?.until ? t('timer.willStop', { time: clockTime(nextTime(timer.until)) }) : t('timer.help');
   $('fade').value = fade;
 }
-$('presets').append(...PRESETS.map(([minutes, label]) => make('button', { type: 'button', textContent: label, 'data-minutes': minutes ?? '' })));
+$('presets').append(...PRESETS.map((minutes) => make('button', { type: 'button', 'data-minutes': minutes ?? '' })));
 $('presets').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -275,7 +289,7 @@ function tick() {
     stop();
     left = null; // ready to go again tomorrow night
     renderTimer();
-    toast('Time’s up.');
+    toast(t('timer.up'));
   } else renderTimer();
 }
 setInterval(tick, 1000);
@@ -289,14 +303,14 @@ $('save').addEventListener('click', () => {
   $('mix-name').select();
 });
 $('save-form').addEventListener('submit', () => {
-  const name = $('mix-name').value.trim() || 'My mix', at = mine.findIndex((m) => m.name === name), entry = { name, sounds: { ...mix } };
+  const name = $('mix-name').value.trim() || t('save.default'), at = mine.findIndex((m) => m.name === name), entry = { name, sounds: { ...mix } };
   if (at < 0) mine.unshift(entry); else mine[at] = entry;
   purpose = 'mine';
   save('mine', mine);
   save('purpose', purpose);
   renderPurposes();
   renderNow();
-  toast(`Saved “${name}”.`);
+  toast(t('saved', { name }));
 });
 
 // ---- Dialogs and keys ----
@@ -324,7 +338,7 @@ const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function syncScheme() {
   const value = ['light', 'dark'].includes(schemeMeta.content) ? schemeMeta.content : 'light dark';
   for (const input of document.querySelectorAll('input[name="scheme"]')) input.checked = input.value === value;
-  $('scheme-system').textContent = `System (${darkQuery.matches ? 'dark' : 'light'})`;
+  $('scheme-system').textContent = t(darkQuery.matches ? 'scheme.systemDark' : 'scheme.systemLight');
 }
 $('scheme').addEventListener('change', (e) => { schemeMeta.content = e.target.value; save('scheme', e.target.value); syncScheme(); });
 darkQuery.addEventListener('change', syncScheme);
@@ -345,11 +359,16 @@ $('install').addEventListener('click', async () => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 // ---- Go ----
-syncScheme();
-renderPurposes();
-renderKinds();
+function renderText() {
+  syncScheme();
+  renderPurposes();
+  renderKinds();
+  nameTiles();
+  renderNow();
+  renderTimer();
+}
+languagePicker($('lang'), renderText);
 for (const li of $('sounds').children) renderTile(li);
 player.setMix(mix);
-renderNow();
-renderTimer();
+renderText();
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('preload')));

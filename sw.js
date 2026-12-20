@@ -1,6 +1,6 @@
 // Offline support: precache the whole app, serve from cache, refresh in the background.
 // Bump VERSION whenever any file below changes.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `hush-${VERSION}`;
 const ASSETS = [
   './',
@@ -9,6 +9,11 @@ const ASSETS = [
   './app.js',
   './player.js',
   './catalog.js',
+  './i18n.js',
+  './languages/en.js',
+  './languages/fr.js',
+  './languages/es.js',
+  './languages/de.js',
   './sounds.worklet.js',
   './manifest.webmanifest',
   './icons/icon.svg',

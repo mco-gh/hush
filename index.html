@@ -9,6 +9,8 @@
   <meta name="color-scheme" content="light">
   <script>
     try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('hush:scheme')) ?? 'light'; } catch {}
+    // In another language, keep the English text out of sight until i18n.js has replaced it.
+    try { if (!/^"?en/i.test(new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('hush:lang') ?? navigator.language)) document.documentElement.classList.add('translating'); } catch {}
   </script>
   <meta name="theme-color" content="#e6e1ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#12101f" media="(prefers-color-scheme: dark)">
@@ -23,36 +25,36 @@
 
   <header class="topbar">
     <div class="brand-wrap">
-      <a class="brand" href="./"><img class="logo" src="./icons/icon.svg" alt="" width="32" height="32"><span>Hush</span></a>
-      <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a><a class="apps-link" href="https://mco.dev/privacy/#hush" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg>Privacy</a></span></p>
+      <a class="brand" href="./"><img class="logo" src="./icons/icon.svg" alt="" width="32" height="32"><span translate="no">Hush</span></a>
+      <p class="credit"><span data-i18n-link="credit">Made with ❤️ by <a href="https://mco.dev/about" translate="no">Marc</a></span><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span data-i18n="nav.apps">All apps</span></a><a class="apps-link" href="https://mco.dev/privacy/#hush" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg><span data-i18n="nav.privacy">Privacy</span></a></span></p>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" type="button" data-open="about" aria-label="About" title="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg></button>
-      <a class="icon-btn" href="https://github.com/mco-gh/hush" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg></a>
-      <button class="icon-btn" type="button" data-open="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5" /><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+      <button class="icon-btn" type="button" data-open="about" aria-label="About" title="About" data-i18n-label="nav.about" data-i18n-title="nav.about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg></button>
+      <a class="icon-btn" href="https://github.com/mco-gh/hush" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub" data-i18n-label="nav.source" data-i18n-title="nav.source"><svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg></a>
+      <button class="icon-btn" type="button" data-open="settings" aria-label="Settings" title="Settings" data-i18n-label="settings" data-i18n-title="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5" /><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     </div>
   </header>
 
   <main id="main">
     <section aria-labelledby="h-mixes">
-      <h1 id="h-mixes">What do you need?</h1>
-      <div class="chips" id="purposes" role="group" aria-label="Purpose"></div>
+      <h1 data-i18n="need" id="h-mixes">What do you need?</h1>
+      <div class="chips" id="purposes" role="group" aria-label="Purpose" data-i18n-label="purpose"></div>
       <p class="note" id="note"></p>
       <ul class="mixes" id="mixes"></ul>
     </section>
 
     <section aria-labelledby="h-sounds">
-      <h2 id="h-sounds">Or mix your own</h2>
-      <p class="note">Tap any sounds to layer them, and set how loud each one is.</p>
-      <div class="chips small" id="kinds" role="group" aria-label="Kind of sound"></div>
+      <h2 data-i18n="own" id="h-sounds">Or mix your own</h2>
+      <p data-i18n="own.help" class="note">Tap any sounds to layer them, and set how loud each one is.</p>
+      <div class="chips small" id="kinds" role="group" aria-label="Kind of sound" data-i18n-label="kind"></div>
       <ul class="sounds" id="sounds"></ul>
     </section>
   </main>
 
-  <footer class="foot">© 2026 Marc Cohen</footer>
+  <footer class="foot" translate="no">© 2026 Marc Cohen</footer>
 
-  <section class="player" aria-label="Player">
-    <button class="go" type="button" id="go" aria-label="Play" title="Play or pause (Space)">
+  <section class="player" aria-label="Player" data-i18n-label="player">
+    <button class="go" type="button" id="go" aria-label="Play" title="Play or pause (Space)" data-i18n-label="play" data-i18n-title="play.title">
       <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>
       <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
     </button>
@@ -61,94 +63,98 @@
       <span id="now-sounds"></span>
     </div>
     <div class="mix-actions">
-      <button class="icon-btn" type="button" id="save" aria-label="Save this mix" title="Save this mix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.700.8-4.100 4 1 5.700L12 16.800 6.900 19.500l1-5.700-4.100-4 5.700-.8z"/></svg></button>
-      <button class="icon-btn" type="button" id="clear" aria-label="Clear all sounds" title="Clear all sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="icon-btn" type="button" id="save" aria-label="Save this mix" title="Save this mix" data-i18n-label="save" data-i18n-title="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.700.8-4.100 4 1 5.700L12 16.800 6.900 19.500l1-5.700-4.100-4 5.700-.8z"/></svg></button>
+      <button class="icon-btn" type="button" id="clear" aria-label="Clear all sounds" title="Clear all sounds" data-i18n-label="clear" data-i18n-title="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <label class="volume" title="Main volume">
+    <label class="volume" title="Main volume" data-i18n-title="volume">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>
-      <span class="visually-hidden">Main volume</span>
+      <span data-i18n="volume" class="visually-hidden">Main volume</span>
       <input type="range" id="volume" min="0" max="100" step="1">
     </label>
     <button class="timer-btn" type="button" id="timer-btn" data-open="timer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 1.800M9.500 2.800h5"/></svg>
-      <span id="timer-text">Timer</span>
+      <span data-i18n="timer" id="timer-text">Timer</span>
     </button>
   </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-undo" data-i18n="undo" hidden>Undo</button></div>
 
   <dialog id="timer" aria-labelledby="timer-title" closedby="any">
-    <header class="dialog-head"><h2 id="timer-title">Timer</h2></header>
+    <header class="dialog-head"><h2 data-i18n="timer" id="timer-title">Timer</h2></header>
     <div class="dialog-body">
-      <p class="help" id="timer-help">Play for this long, then fade out and stop.</p>
-      <div class="presets" id="presets" role="group" aria-label="Play for"></div>
+      <p data-i18n="timer.help" class="help" id="timer-help">Play for this long, then fade out and stop.</p>
+      <div class="presets" id="presets" role="group" aria-label="Play for" data-i18n-label="timer.for"></div>
       <form class="row" id="custom-form">
-        <label for="custom">Another length</label>
-        <span class="suffixed"><input type="number" id="custom" min="1" max="1440" step="1" inputmode="numeric" placeholder="20" required> minutes <button class="soft-btn">Set</button></span>
+        <label data-i18n="timer.custom" for="custom">Another length</label>
+        <span class="suffixed"><input type="number" id="custom" min="1" max="1440" step="1" inputmode="numeric" placeholder="20" required> <span data-i18n="timer.minutes">minutes</span> <button class="soft-btn" data-i18n="timer.set">Set</button></span>
       </form>
       <form class="row" id="until-form">
-        <label for="until">Stop at</label>
-        <span class="suffixed"><input type="time" id="until" value="07:00" required> <button class="soft-btn">Set</button></span>
+        <label data-i18n="timer.until" for="until">Stop at</label>
+        <span class="suffixed"><input type="time" id="until" value="07:00" required> <button class="soft-btn" data-i18n="timer.set">Set</button></span>
       </form>
       <div class="row">
-        <label for="fade">Fade out over the last</label>
-        <select id="fade"><option value="10">10 seconds</option><option value="60">minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option></select>
+        <label data-i18n="fade" for="fade">Fade out over the last</label>
+        <select id="fade"><option value="10" data-i18n="fade.10">10 seconds</option><option value="60" data-i18n="fade.60">minute</option><option value="300" data-i18n="fade.300">5 minutes</option><option value="900" data-i18n="fade.900">15 minutes</option></select>
       </div>
     </div>
-    <form method="dialog" class="dialog-foot"><button class="primary-btn">Done</button></form>
+    <form method="dialog" class="dialog-foot"><button class="primary-btn" data-i18n="done">Done</button></form>
   </dialog>
 
   <dialog id="save-dialog" aria-labelledby="save-title" closedby="any">
     <form id="save-form" method="dialog">
-      <header class="dialog-head"><h2 id="save-title">Save this mix</h2></header>
+      <header class="dialog-head"><h2 data-i18n="save" id="save-title">Save this mix</h2></header>
       <div class="dialog-body">
-        <label class="name"><span>Name</span><input type="text" id="mix-name" maxlength="40" required autocomplete="off" enterkeyhint="done"></label>
-        <p class="help">You’ll find it under ⭐ My mixes, in this browser.</p>
+        <label class="name"><span data-i18n="save.name">Name</span><input type="text" id="mix-name" maxlength="40" required autocomplete="off" enterkeyhint="done"></label>
+        <p data-i18n="save.help" class="help">You’ll find it under ⭐ My mixes, in this browser.</p>
       </div>
-      <div class="dialog-foot"><button class="soft-btn" type="button" data-close>Cancel</button><button class="primary-btn">Save</button></div>
+      <div class="dialog-foot"><button class="soft-btn" type="button" data-close data-i18n="cancel">Cancel</button><button class="primary-btn" data-i18n="save.go">Save</button></div>
     </form>
   </dialog>
 
   <dialog id="settings" aria-labelledby="settings-title" closedby="any">
-    <header class="dialog-head"><h2 id="settings-title">Settings</h2></header>
+    <header class="dialog-head"><h2 data-i18n="settings" id="settings-title">Settings</h2></header>
     <div class="dialog-body">
+      <div class="row">
+        <label for="lang" data-i18n="language">Language</label>
+        <select id="lang"></select>
+      </div>
       <fieldset class="field">
-        <legend>Appearance</legend>
+        <legend data-i18n="scheme">Appearance</legend>
         <div class="segmented" id="scheme">
-          <label><input type="radio" name="scheme" value="light dark"><span id="scheme-system">System</span></label>
-          <label><input type="radio" name="scheme" value="light"><span>Light</span></label>
-          <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="scheme" value="light dark"><span data-i18n="scheme.system" id="scheme-system">System</span></label>
+          <label><input type="radio" name="scheme" value="light"><span data-i18n="scheme.light">Light</span></label>
+          <label><input type="radio" name="scheme" value="dark"><span data-i18n="scheme.dark">Dark</span></label>
         </div>
       </fieldset>
       <fieldset class="field">
-        <legend>On this device</legend>
-        <p class="help">Your mixes and settings are kept only in this browser. After your first visit, Hush works offline.</p>
-        <button type="button" class="soft-btn" id="install" hidden>Install app</button>
-        <p class="help" id="install-tip" hidden><span>To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>, then “Add to Home Screen”.</span></p>
+        <legend data-i18n="device">On this device</legend>
+        <p data-i18n="device.help" class="help">Your mixes and settings are kept only in this browser. After your first visit, Hush works offline.</p>
+        <button type="button" class="soft-btn" id="install" data-i18n="install" hidden>Install app</button>
+        <p class="help" id="install-tip" hidden><span data-i18n="install.tip1">To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span data-i18n="install.tip2">, then “Add to Home Screen”.</span></p>
       </fieldset>
     </div>
-    <form method="dialog" class="dialog-foot"><button class="primary-btn">Done</button></form>
+    <form method="dialog" class="dialog-foot"><button class="primary-btn" data-i18n="done">Done</button></form>
   </dialog>
 
   <dialog id="about" aria-labelledby="about-title" closedby="any">
-    <header class="dialog-head"><h2 id="about-title">About Hush</h2></header>
+    <header class="dialog-head"><h2 data-i18n="about.title" id="about-title">About Hush</h2></header>
     <div class="dialog-body about">
-      <section><h3>Where the sounds come from</h3>
-        <p>None of them are recordings. Your device works each one out as you listen: the rain is thousands of random drops, the stream is made of bubbles, and the music is composed on the spot. So they never loop, and you’ll never hear exactly the same thing twice.</p>
-        <p>All the music is in the same key, so you can layer any of it.</p></section>
-      <section><h3>The science ones</h3>
+      <section><h3 data-i18n="about.sounds">Where the sounds come from</h3>
+        <p data-i18n="about.sounds1">None of them are recordings. Your device works each one out as you listen: the rain is thousands of random drops, the stream is made of bubbles, and the music is composed on the spot. So they never loop, and you’ll never hear exactly the same thing twice.</p>
+        <p data-i18n="about.sounds2">All the music is in the same key, so you can layer any of it.</p></section>
+      <section><h3 data-i18n="about.science">The science ones</h3>
         <ul>
-          <li><b>Noise colors</b> differ in how their energy is spread. White has the same at every frequency; pink and brown have more and more in the bass; blue leans to the treble. Gray is adjusted to sound even to human ears.</li>
-          <li><b>Delta, alpha and beta beats</b> play a slightly different note in each ear, and your brain hears the difference as a pulse. They only work with headphones. Studies disagree on whether they do much for sleep or focus, so go by what you like.</li>
-          <li><b>Endless fall</b> is a Shepard tone: as each note sinks out of hearing, another slips in at the top.</li>
-          <li><b>Pulsar</b> beats in time with PSR B0329+54, a dead star that turns once every 0.7145 seconds.</li>
-          <li><b>The Sun’s hum</b> uses the spacing of the Sun’s real vibrations, sped up about 42,000 times so you can hear them.</li>
+          <li data-i18n-html="about.noise"><b>Noise colors</b> differ in how their energy is spread. White has the same at every frequency; pink and brown have more and more in the bass; blue leans to the treble. Gray is adjusted to sound even to human ears.</li>
+          <li data-i18n-html="about.beats"><b>Delta, alpha and beta beats</b> play a slightly different note in each ear, and your brain hears the difference as a pulse. They only work with headphones. Studies disagree on whether they do much for sleep or focus, so go by what you like.</li>
+          <li data-i18n-html="about.shepard"><b>Endless fall</b> is a Shepard tone: as each note sinks out of hearing, another slips in at the top.</li>
+          <li data-i18n-html="about.pulsar"><b>Pulsar</b> beats in time with PSR B0329+54, a dead star that turns once every 0.7145 seconds.</li>
+          <li data-i18n-html="about.sun"><b>The Sun’s hum</b> uses the spacing of the Sun’s real vibrations, sped up about 42,000 times so you can hear them.</li>
         </ul></section>
-      <section><h3>Look after your ears</h3>
-        <p>Play it only as loud as you need, especially if it’s on all night. For a baby, keep it quiet and across the room.</p></section>
-      <section><h3>Keyboard</h3><p><kbd>Space</kbd> plays and pauses.</p></section>
+      <section><h3 data-i18n="about.ears">Look after your ears</h3>
+        <p data-i18n="about.ears1">Play it only as loud as you need, especially if it’s on all night. For a baby, keep it quiet and across the room.</p></section>
+      <section><h3 data-i18n="about.keys">Keyboard</h3><p data-i18n-html="about.keys1"><kbd>Space</kbd> plays and pauses.</p></section>
     </div>
-    <form method="dialog" class="dialog-foot"><button class="primary-btn" autofocus>Close</button></form>
+    <form method="dialog" class="dialog-foot"><button class="primary-btn" autofocus data-i18n="close">Close</button></form>
   </dialog>
 </body>
 </html>

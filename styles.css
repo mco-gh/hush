@@ -51,6 +51,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .b2 { background: var(--c3); inset-block-end: -20vmax; inset-inline-end: -12vmax; }
 .b3 { background: var(--c1); inset-block-start: 35%; inset-inline-start: 60%; inline-size: 28vmax; block-size: 28vmax; opacity: 0.18; }
 
+/* Set by index.html until i18n.js has put the page into the reader's language. If it never
+   does, show the English after all. */
+.translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+
 /* Header */
 .topbar {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
