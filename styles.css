@@ -55,6 +55,9 @@ ul { margin: 0; padding: 0; list-style: none; }
    does, show the English after all. */
 .translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
 @keyframes reveal { to { visibility: visible; } }
+/* app.js fills the mixes and sounds. Until it has, keep what's below the heading out of
+   sight, so nothing moves as they arrive. */
+body:has(#purposes:empty) :is(#h-mixes ~ *, #main > section + section, .foot) { visibility: hidden; }
 
 /* Header */
 .topbar {
